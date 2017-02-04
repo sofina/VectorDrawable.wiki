@@ -93,23 +93,23 @@ pathData的命令是极为繁琐，可读性很差的，他的命令可能是这
 
 M X,Y  or m X,Y
 
-移动到: 移动绘制点到指定位置, 后面可能跟不止一对坐标, 如果跟多对则隐式的代表在这些点之间画线.
+>移动到: 移动绘制点到指定位置, 后面可能跟不止一对坐标, 如果跟多对则隐式的代表在这些点之间画线.
 
 Z or z
 
-闭合路径: 在路径的开始点与结束点之间画一条线. 后面不需要跟任何参数.
+>闭合路径: 在路径的开始点与结束点之间画一条线. 后面不需要跟任何参数.
 
 L X,Y or l X,Y
 
-连线: 在当前点与点(x, y)之间画直线.如果你指定了不只一对坐标点, 那就会画出多条线.
+>连线: 在当前点与点(x, y)之间画直线.如果你指定了不只一对坐标点, 那就会画出多条线.
 
 H X or h X
 
-水平画线: 在当前点与横坐标X之间画一条水平线.
+>水平画线: 在当前点与横坐标X之间画一条水平线.
  
 V Y or v Y
 
-垂直画线: 在当前点与纵坐标Y之间画一条竖直线.
+>垂直画线: 在当前点与纵坐标Y之间画一条竖直线.
 
 有了这些，我们就可以画一个简单的方形了
 
@@ -131,12 +131,12 @@ V Y or v Y
 
 那么要如何画圆弧呢？
 
-圆弧的命令稍微复杂一些，理解它首先需要理解贝塞尔曲线，[这篇文章讲的不错](https://github.com/GcsSloop/AndroidNote/blob/master/CustomView/Advance/%5B6%5DPath_Bezier.md)
+圆弧的命令稍微复杂一些，理解它首先需要理解[贝塞尔曲线](https://github.com/GcsSloop/AndroidNote/blob/master/CustomView/Advance/%5B6%5DPath_Bezier.md)
 
  
 Q X0,Y0 X1,Y1 or q X0,Y0 X1,Y1 
 
-二次贝塞尔曲线: X0,Y0 是控制点，X1,Y1是数据点，另外一个数据点是 这两个点之前的那个点，也就是，如果在Q之前，把绘制点移动到了M(0,0),那么（0,0）就是第一个数据点。
+>二次贝塞尔曲线: X0,Y0 是控制点，X1,Y1是数据点，另外一个数据点是 这两个点之前的那个点，也就是，如果在Q之前，把绘制点移动到了M(0,0),那么（0,0）就是第一个数据点。
 
 绘制一条简单的二次贝塞尔曲线：
 ```java
@@ -157,7 +157,7 @@ Q X0,Y0 X1,Y1 or q X0,Y0 X1,Y1
  
 C X0,Y0 X1,Y1 X2,Y2 or q X0,Y0 X1,Y1 X2,Y2
 
-三次贝塞尔曲线: X0,Y0 X1,Y1是两个控制点，X2,Y2是数据点，和Q一样，另外一个数据点是 这两个点之前的那个点，也就是，如果在C之前，把绘制点移动到了M(0,0),那么（0,0）就是第一个数据点。
+>三次贝塞尔曲线: X0,Y0 X1,Y1是两个控制点，X2,Y2是数据点，和Q一样，另外一个数据点是 这两个点之前的那个点，也就是，如果在C之前，把绘制点移动到了M(0,0),那么（0,0）就是第一个数据点。
 
 绘制一条简单的三次贝塞尔曲线：
 ```java
@@ -176,6 +176,33 @@ C X0,Y0 X1,Y1 X2,Y2 or q X0,Y0 X1,Y1 X2,Y2
 ```
 
 ![](http://p1.bpimg.com/575659/3dc111875efdb126.png)
+
+
+A rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
+a rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
+
+>弧线：弧线的指令比上述几种都复杂, rx ry 表示水平方向和垂直方向的半径，x-axis-rotation 表示水平方向的旋转角度，large-arc-flag，sweepflag 有4中组合，分别为0,0、 0,1、 1,0 和 1,1 ， dx dy 表示终点距离；其中4种组合产生的效果为
+
+![](http://i1.piimg.com/575659/6fabe066facc084f.png)
+
+有了这些，我们呢就可以画圆了
+
+```java
+   <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportHeight="24.0"
+    android:viewportWidth="24.0">
+    <path
+        android:name="circle"
+        android:fillColor="@color/colorPrimary"
+        android:pathData="M2,12 a10,10 0 1,1 20,0 a10,10 0 1,1 -20 0" />
+
+</vector>
+
+```
+
+![](http://i1.piimg.com/575659/5450139787881f86.png)
 
 
 ####怎么用Vector Drawable做一个简单的动画？？
