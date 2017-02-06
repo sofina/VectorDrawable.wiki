@@ -91,27 +91,18 @@ pathData的命令是极为繁琐，可读性很差的，他的命令可能是这
 
 > 以下这些命令都有大小写，大写表示绝对位置，小写表示相对位置
 
-M X,Y  or m X,Y
+> M x,y  or m x,y：移动绘制点到指定位置, 后面可能跟不止一对坐标, 如果跟多对则隐式的代表在这些点之间画线.
 
->移动到: 移动绘制点到指定位置, 后面可能跟不止一对坐标, 如果跟多对则隐式的代表在这些点之间画线.
+> Z or z: 在开始点与结束点之间画一条线. 后面不需要跟任何参数.
 
-Z or z
+> L x,y or l(我是L的小写，不是1) x,y: 在当前点与点(x,y)之间画直线.
 
->闭合路径: 在路径的开始点与结束点之间画一条线. 后面不需要跟任何参数.
-
-L X,Y or l X,Y
-
->连线: 在当前点与点(x, y)之间画直线.如果你指定了不只一对坐标点, 那就会画出多条线.
-
-H X or h X
-
->水平画线: 在当前点与横坐标X之间画一条水平线.
+> H x or h x: 水平画线: 在当前点与横坐标X之间画一条水平线.
  
-V Y or v Y
+> V y or v y: 垂直画线: 在当前点与纵坐标Y之间画一条竖直线.
 
->垂直画线: 在当前点与纵坐标Y之间画一条竖直线.
 
-有了这些，我们就可以画一个简单的方形了
+以上这些指令比较简单，有了这些，我们就可以画一个简单的方形了
 
 ```java
   <?xml version="1.0" encoding="utf-8"?>
@@ -134,9 +125,7 @@ V Y or v Y
 圆弧的命令稍微复杂一些，理解它首先需要理解[贝塞尔曲线](https://github.com/GcsSloop/AndroidNote/blob/master/CustomView/Advance/%5B6%5DPath_Bezier.md)
 
  
-Q X0,Y0 X1,Y1 or q X0,Y0 X1,Y1 
-
->二次贝塞尔曲线: X0,Y0 是控制点，X1,Y1是数据点，另外一个数据点是 这两个点之前的那个点，也就是，如果在Q之前，把绘制点移动到了M(0,0),那么（0,0）就是第一个数据点。
+> Q x0,y0 x1,y1 or q x0,y0 x1,y1 : [二次贝塞尔曲线] 第一个数据点是当前点，x0,y0 是控制点，x1,y1是第二个数据点。
 
 绘制一条简单的二次贝塞尔曲线：
 ```java
@@ -155,9 +144,7 @@ Q X0,Y0 X1,Y1 or q X0,Y0 X1,Y1
 ![](http://p1.bpimg.com/575659/10985fd964a93779.png)
 
  
-C X0,Y0 X1,Y1 X2,Y2 or q X0,Y0 X1,Y1 X2,Y2
-
->三次贝塞尔曲线: X0,Y0 X1,Y1是两个控制点，X2,Y2是数据点，和Q一样，另外一个数据点是 这两个点之前的那个点，也就是，如果在C之前，把绘制点移动到了M(0,0),那么（0,0）就是第一个数据点。
+> C x0,y0 x1,y1 x2,y2 or c x0,y0 x1,y1 x2,y2: [三次贝塞尔曲线] 第一个数据点是当前点，x0,y0 x1,y1是两个控制点，x2,y2是第二个数据点。
 
 绘制一条简单的三次贝塞尔曲线：
 ```java
@@ -205,13 +192,85 @@ a rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
 ![](http://i1.piimg.com/575659/5450139787881f86.png)
 
 
+
 ####怎么用Vector Drawable做一个简单的动画？？
 定义一个animated vector drawable 只需要简单的三步：
 
-1）vector drawable 本身： res/drawable/demo.xml ，这是静态的图片
+1）在 res/drawable/ 目录下 创建一个vector drawable 文件demo_drawable.xml；
+
+假设我们画一个圆， 并且定义一个叫做 tick 的path，之后需要对这个tick做动画
+
+```java
+   <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportHeight="24.0"
+    android:viewportWidth="24.0">
+    <path
+        android:name="circle"
+        android:fillColor="@color/colorPrimary"
+        android:pathData="M2,12 a10,10 0 1,1 20,0 a10,10 0 1,1 -20 0" />
+    <path
+        android:name="tick"
+        android:strokeColor="@color/colorAccent"
+        android:strokeWidth="1" />
+
+</vector>
+
+```
 
 
-2）vector drawable 动画文件：res/drawable/中定义一个有objectAnimator元素的xml文件
+2）在res/anim/ 目录下, 创建一个动画文件demo_anim.xml 
 
-3）一个或者多个属性动画文件：res/drawable/中定义一个有target元素的xml文件。
-实现极为简单，一行java 代码都不用写，即可完成复杂的动画
+这个文件中，定义一个画对勾的动画，第一个objectAnimator 画勾的短边，第二个画勾的长边
+
+```java
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:anim/decelerate_interpolator"
+    android:ordering="sequentially"
+    android:shareInterpolator="false">
+
+    <objectAnimator
+        android:duration="500"
+        android:propertyName="pathData"
+        android:valueFrom="M6,11 l0,0 l0,0"
+        android:valueTo="M6,11 l3.5,4 l0,0"
+        android:valueType="pathType" />
+
+    <objectAnimator
+        android:duration="500"
+        android:propertyName="pathData"
+        android:valueFrom="M6,11 l3.5,4 l0,0"
+        android:valueTo="M6,11 l3.5,4 l8,-7"
+        android:valueType="pathType" />
+</set>
+
+```
+
+3) 在 res/drawable/ 目录下创建一个文件 demo.xml，用于指定demo_drawable 中执行demo_anim 的目标；
+
+指定tick 执行 画对勾动画
+
+```java
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/demo_drawable"> //这就是第一步创建的drawable文件
+
+    <target
+        android:animation="@anim/demo_anim" //这是第二步创建的动画文件
+        android:name="tick"/>// 指定tick 执行此动画
+
+</animated-vector>
+
+```
+
+最后在代码中加载该demo 并 调用start()方法即可成功执行动画。
+
+```java
+        AnimatedVectorDrawable mDrawable = (AnimatedVectorDrawable) getDrawable(R.drawable.demo);//加载demo
+        imageView.setImageDrawable(mDrawable);
+        mDrawable.start();
+```
+
+
