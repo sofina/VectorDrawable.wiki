@@ -1,6 +1,5 @@
-Vector Drawable
-
 ####什么是Vector Drawable:
+
 1， 它不会因为图像的缩放而失真。在安卓开发中也就意味着你不需要为不同分辨率的设备定义不同大小的图片资源；
 
 2，可以减小包大小，同样一张图，用vector实现，大小仅为png图片的十分之一；
@@ -210,8 +209,11 @@ a rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
         android:name="circle"
         android:fillColor="@color/colorPrimary"
         android:pathData="M2,12 a10,10 0 1,1 20,0 a10,10 0 1,1 -20 0" />
-    <path
+
+     <path
         android:name="tick"
+        android:pathData="M6,11 l5,4 l7,-7"
+        android:strokeAlpha="1"
         android:strokeColor="@color/colorAccent"
         android:strokeWidth="1" />
 
@@ -233,10 +235,10 @@ a rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
 
     <objectAnimator
         android:duration="500"
-        android:propertyName="pathData"
-        android:valueFrom="M6,11 l0,0 l0,0"
-        android:valueTo="M6,11 l3.5,4 l0,0"
-        android:valueType="pathType" />
+        android:propertyName="pathData"  //只针对 tick 中的 pathData属性 做动画
+        android:valueFrom="M6,11 l0,0 l0,0" //pathData 的绘制起点
+        android:valueTo="M6,11 l3.5,4 l0,0"//pathData 的绘制终点
+        android:valueType="pathType" /> //pathData 值的类型
 
     <objectAnimator
         android:duration="500"
@@ -272,5 +274,47 @@ a rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
         imageView.setImageDrawable(mDrawable);
         mDrawable.start();
 ```
+
+一个简单的对勾动画就做好了
+
+![](http://i1.piimg.com/575659/15ba500cc08bf55a.gif)
+
+接下来，做一个透明度变化的动画
+重写第二步的demo_anim.xml：
+
+```java
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:anim/decelerate_interpolator"
+    android:ordering="sequentially"
+    android:shareInterpolator="false">
+    <objectAnimator
+        android:duration="500"
+        android:propertyName="strokeAlpha"//只针对 tick 中的 strokeAlpha属性 做动画
+        android:valueFrom= "1"
+        android:valueTo="0"
+        android:valueType="floatType" />
+
+    <objectAnimator
+        android:duration="500"
+        android:propertyName="strokeAlpha"
+        android:valueFrom= "0"
+        android:valueTo="1"
+        android:valueType="floatType" />
+</set>
+
+```
+
+
+![](http://i1.piimg.com/575659/a80ccc70152a3e3a.gif)
+
+其他动画
+
+![](http://i1.piimg.com/575659/a80ccc70152a3e3a.gif)
+
+![](http://i1.piimg.com/575659/91bd9d90682d2b7d.gif)
+
+
+
 
 
