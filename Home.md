@@ -1,10 +1,16 @@
 ####什么是Vector Drawable:
 
+适量图区别于我们平时使用的位图（png，jpg等），他是由一个单元一个单元的像素组成的，在大分辨率的手机上，图片会被拉伸，导致其显示模糊。而矢量图是由点，线，矩形，圆，弧线等组成的，学会了它，我们可以自己来画一些简单的icon，甚至做一些简单的动画。优点：
+
 1， 它不会因为图像的缩放而失真。在安卓开发中也就意味着你不需要为不同分辨率的设备定义不同大小的图片资源；
 
 2，可以减小包大小，同样一张图，用vector实现，大小仅为png图片的十分之一；
 
 3，功能强大，所有复杂的动画都不需要用java代码实现，只需要在xml文件里编辑即可；
+
+4，动画执行流畅，优美，android5.0以上的开机动画就使用animated vector drawable实现；
+
+5，成熟、稳定，前端已经非常广泛的进行使用了。
 
 ####兼容问题 
 android studio v1.4及以上的版本，gradle 版本是 2.0 以上， 开发设备是android 5.0 以上的，
@@ -306,7 +312,7 @@ a rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
 ```
 
 
-![](http://i1.piimg.com/575659/a80ccc70152a3e3a.gif)
+![](http://p1.bpimg.com/575659/64dd1cca32a0faba.gif)
 
 其他动画
 
@@ -314,6 +320,25 @@ a rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
 
 ![](http://i1.piimg.com/575659/91bd9d90682d2b7d.gif)
 
+
+####性能问题
+
+  1）尽量绘制简单的path，例如小icon，因为越复杂的path，绘制时间越长，渲染时间也越长，并且不像png一样，有硬件加速
+
+  2）严格控制适量图的大小，越大的图片占用的内存越多
+
+  3）除非是必要情况，否则不要做过于复杂的动画，因为每次改变适量图的某个属性，比如宽，高等，framwork 都会做一份缓存，而这些缓存将不会再被用到。
+
+####开发建议
+
+   1）能使用shape 画的icon，就不要使用vector drawable 画，因为shape绘制简单，而且渲染更快
+
+   2）不要给vector 添加动画，因为5.0以下设备在编译的时候就把vector drawable转成png资源，这只是一张静态图片
+  
+
+
+
+  
 
 
 
