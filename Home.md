@@ -13,9 +13,12 @@
 5，成熟、稳定，前端已经非常广泛的进行使用了。
 
 ####兼容问题 
-android studio v1.4及以上的版本，gradle 版本是 2.0 以上， 开发设备是android 5.0 以上的，
 
-仅需在build.gradle中配置
+android 5.0以上已经完美支持vector drawable ，无需适配
+
+android 5.0以下的版本，需要在build.gradle中做如下改动
+
+一，gradle 版本是 2.0 以上，
 
 ```java
 android {
@@ -24,13 +27,7 @@ android {
   }
 }
 ```
-就可以完美支持 vector drawable 的开发。（下面那一大段你可以忽略）
-
-如果是5.0以下的设备，Google 在 gradle plugin V1.5及以上，2.0 以下的版本中提出了一种兼容方案：
- 
-对于5.0以下的设备，在编译阶段，会把vector drawable 生成对应的png 图片；
-
-在build.gradle中配置需要生成的png图片的密度
+二， gradle plugin V1.5及以上，2.0 以下的版本
 
 ```java
 android {
@@ -39,14 +36,19 @@ android {
     generatedDensities = ['hdpi', 'xhdpi']//生成的png图片密度
   }
   aaptOptions {
-    additionalParameters "--no-version-vectors"//这是为了让aapt给生成的png资源保留resource id，否则在5.0以下的设备中运行会发生ResourceNotFoundException异常
+    additionalParameters "--no-version-vectors"//这是为了让aapt给生成的png资源保留resource id，否则运行会发生ResourceNotFoundException异常
   }
 }
 
 ```
+并且需要添加appCompat 的支持
+
+```java
+compile 'com.android.support:appcompat-v7:23.4.0'
+```
+以上这两种方式，都会在编译阶段，将vector 转化成png资源来使用。
 
 ####如何生成一个vector 资源？
-
 
 方式一，自己写
 
@@ -167,7 +169,7 @@ pathData的命令是极为繁琐，可读性很差的，他的命令可能是这
 
 ```
 
-![](http://p1.bpimg.com/575659/3dc111875efdb126.png)
+![](http://p1.bpimg.com/575659/d5d9365c8e44977b.png)
 
 
 A rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
@@ -256,9 +258,7 @@ a rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
 
 ```
 
-3) 在 res/drawable/ 目录下创建一个文件 demo.xml，用于指定demo_drawable 中执行demo_anim 的目标；
-
-指定tick 执行 画对勾动画
+3) 在 res/drawable/ 目录下创建一个文件 demo.xml，用于指定demo_drawable 中的tick对象 执行 demo_anim 中画对勾动画
 
 ```java
 <?xml version="1.0" encoding="utf-8"?>
@@ -285,60 +285,119 @@ a rx,ry x-axis-rotation large-arc-flag,sweepflag dx,dy
 
 ![](http://i1.piimg.com/575659/15ba500cc08bf55a.gif)
 
-接下来，做一个透明度变化的动画
-重写第二步的demo_anim.xml：
-
-```java
-<?xml version="1.0" encoding="utf-8"?>
-<set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@android:anim/decelerate_interpolator"
-    android:ordering="sequentially"
-    android:shareInterpolator="false">
-    <objectAnimator
-        android:duration="500"
-        android:propertyName="strokeAlpha"//只针对 tick 中的 strokeAlpha属性 做动画
-        android:valueFrom= "1"
-        android:valueTo="0"
-        android:valueType="floatType" />
-
-    <objectAnimator
-        android:duration="500"
-        android:propertyName="strokeAlpha"
-        android:valueFrom= "0"
-        android:valueTo="1"
-        android:valueType="floatType" />
-</set>
-
-```
-
+用vector drawable 画的一些简单的动画demo，挺好玩的，github地址
 
 ![](http://p1.bpimg.com/575659/64dd1cca32a0faba.gif)
-
-其他动画
 
 ![](http://i1.piimg.com/575659/eefe60a86a2411ed.gif)
 
 ![](http://i1.piimg.com/575659/91bd9d90682d2b7d.gif)
 
+![](http://p1.bpimg.com/575659/c90f0f19f1a39313.gif)
+
 
 ####性能问题
 
-  1）尽量绘制简单的path，例如小icon，因为越复杂的path，绘制时间越长，渲染时间也越长，并且不像png一样，有硬件加速
+1. 和png的绘制效率有一个平衡点，当vector比较简单时，绘制效率比png图片高，越复杂的path，绘制时间越长，渲染时间也越长。
 
-  2）严格控制适量图的大小，越大的图片占用的内存越多
+2. 严格控制适量图的大小，因为越大的图片占用的内存越多
 
-  3）除非是必要情况，否则不要做过于复杂的动画，因为每次改变适量图的某个属性，比如宽，高等，framwork 都会做一份缓存，而这些缓存将不会再被用到。
+3. 不要做过于复杂和时间太长的动画，因为vector在GPU中没有缓存，所以不能进行重绘。
 
 ####开发建议
 
-   1）能使用shape 画的icon，就不要使用vector drawable 画，因为shape绘制简单，而且渲染更快
+   1）能使用shape 画的icon，不要使用vector drawable 画，因为shape绘制简单，而且渲染更快
+   ![](http://i1.piimg.com/575659/d756f4ef97e4c17e.png)
 
-   2）不要给vector 添加动画，因为5.0以下设备在编译的时候就把vector drawable转成png资源，这只是一张静态图片
+   画一个圆角矩形
+   使用shape 完成
+   ```java
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid
+        android:color="@color/colorAccent"/>
+    <corners android:radius="5dp"/>
+</shape>
+```
+使用vector完成
+```java
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportHeight="24.0"
+    android:viewportWidth="24.0">
+    <path
+        android:name="circle"
+        android:fillColor="@color/colorPrimary"
+        android:pathData="M0,5
+        a5,5 0 0,1 5,-5
+        l14,0
+        a5,5 0, 0,1 5,5
+        l0,14
+        a5,5 0 0,1, -5,5
+        l-14,0
+        a5,5 0 0,1 -5,-5z" />
+
+</vector>
+```
+
+   2）清理大师工程里，不要给vector 添加动画，因为5.0以下设备在编译的时候就把vector drawable转成png资源，这只是一张静态图片
+
+   3）清理大师里，简单地icon如，列表前面地icon 都可以用vector drawable 实现。
+
+例：用vector drawable实现软件管理的icon
+
+![](http://p1.bpimg.com/575659/57af32936bb692c3.png)
+
+```java
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportHeight="24.0"
+    android:viewportWidth="24.0">
+    <path
+        android:name="circle"
+        android:fillColor="#e69310"
+        android:pathData="M0,5
+        a5,5 0 0,1 5,-5
+        l14,0
+        a5,5 0, 0,1 5,5
+        l0,14
+        a5,5 0 0,1, -5,5
+        l-14,0
+        a5,5 0 0,1 -5,-5z" />
+
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M11,11
+        l-3,0
+        a3,3 0 1,1 3,-3 z" />
+
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M13,11
+        l3,0
+        a3,3 0 1,0 -3,-3z" />
+
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M11,13
+        l-3,0
+        a3,3 0 1,0 3,3z" />
+
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M13,13
+        l3,0
+        a3,3 0 1,1 -3,3z" />
+
+</vector>
+
+```
+
+
   
 
 
 
   
-
-
-
